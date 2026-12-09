@@ -1,0 +1,45 @@
+<html>
+    <head>
+        <link rel="stylesheet" href="index.css">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+    </head>
+    <body>
+        <main class="queue-app">
+            <header class="app-header">
+                <p class="eyebrow">QUEUE MANAGER</p>
+                <h1>Queue</h1>
+            </header>
+
+            <div class="enqueue-controls">
+                <label for="queue-item">Add an item</label>
+                <div class="input-row">
+                    <input id="queue-item" type="text" placeholder="Enter a name or item">
+                    <button id="enqueue-btn" type="button">Enqueue</button>
+                </div>
+            </div>
+
+            <div class="queue-columns">
+                <section class="list-section" aria-labelledby="queue-heading">
+                    <div class="section-heading">
+                        <h2 id="queue-heading">In queue</h2>
+                        <button id="dequeue-btn" class="quiet-button" type="button">Dequeue front</button>
+                    </div>
+                    <ul id="queue-list" class="item-list" aria-live="polite"></ul>
+                </section>
+
+                <section class="list-section waiting-section" aria-labelledby="waiting-heading">
+                    <div class="section-heading">
+                        <h2 id="waiting-heading">Waiting list</h2>
+                    </div>
+                    <div class="waiting-controls">
+                        <button id="waiting-up-btn" class="quiet-button" type="button" aria-label="Select previous waiting item">Up</button>
+                        <button id="waiting-down-btn" class="quiet-button" type="button" aria-label="Select next waiting item">Down</button>
+                        <button id="requeue-btn" class="quiet-button" type="button">Return to queue</button>
+                    </div>
+                    <ul id="waiting-list" class="item-list" aria-live="polite"></ul>
+                </section>
+            </div>
+        </main>
+        <script src="index.js"></script>
+    </body>
+</html>
