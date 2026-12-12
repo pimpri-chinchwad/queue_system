@@ -151,19 +151,9 @@ button:focus-visible {
 	font-size: 0.65em;
 }
 
-#queue-list li.queue-front {
-	padding: 4px 8px;
-	border: 1px solid var(--green);
-	border-left-width: 4px;
-	border-radius: 4px;
-	background: #e0eee7;
-	color: var(--green-dark);
-	font-size: clamp(1.7rem, 3.4vw, 2.8rem);
-	font-weight: 800;
-}
-
 .waiting-section .item-list li.selected,
-.other-section .item-list li.selected {
+.other-section .item-list li.selected,
+#queue-list li.selected {
 	position: relative;
 	border-bottom-color: #e7c56e;
 	border-radius: 3px;

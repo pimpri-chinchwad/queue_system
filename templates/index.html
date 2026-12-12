@@ -8,7 +8,7 @@
         <script src="{{ url_for('static', filename='keyboard.js') }}" defer></script>
     </head>
     <body>
-        <main class="queue-app">
+        <main class="queue-app" data-active-list="{{ active_list }}">
             <form id="keyboard-action-form" method="post" action="{{ url_for('update_queue') }}" hidden>
                 <input type="hidden" name="action" value="">
             </form>
@@ -33,7 +33,7 @@
                     </div>
                     <ul id="queue-list" class="item-list" aria-live="polite">
                         {% for item in queue %}
-                            <li{% if loop.first %} class="queue-front"{% endif %}>{{ item }}</li>
+                            <li{% if loop.first %} class="queue-front{% if active_list == "queue" %} selected{% endif %}"{% endif %}>{{ item }}</li>
                         {% endfor %}
                     </ul>
                 </section>

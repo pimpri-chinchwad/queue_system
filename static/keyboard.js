@@ -1,10 +1,19 @@
 const keyboardActions = {
     ArrowUp: "up",
     ArrowDown: "down",
-    g: "return_to_queue",
-    a: "dequeue",
-    j: "move_to_other",
 };
+
+const enterDoublePressWindowMs = 500;
+let enterPressTimer = null;
+
+function submitQueueAction(action) {
+    const form = document.querySelector("#keyboard-action-form");
+    const actionInput = form?.querySelector('input[name="action"]');
+    if (form && actionInput) {
+        actionInput.value = action;
+        form.requestSubmit();
+    }
+}
 
 function updateCustomerTimers() {
     const now = Date.now() / 1000;
@@ -33,6 +42,31 @@ document.addEventListener("keydown", (event) => {
         return;
     }
 
+    if (event.key === "Enter") {
+        event.preventDefault();
+        const activeList = document.querySelector(".queue-app")?.dataset.activeList;
+        if (activeList !== "queue") {
+            if (enterPressTimer !== null) {
+                window.clearTimeout(enterPressTimer);
+                enterPressTimer = null;
+            }
+            submitQueueAction("return_to_queue");
+            return;
+        }
+
+        if (enterPressTimer !== null) {
+            window.clearTimeout(enterPressTimer);
+            enterPressTimer = null;
+            submitQueueAction("move_to_other");
+        } else {
+            enterPressTimer = window.setTimeout(() => {
+                enterPressTimer = null;
+                submitQueueAction("dequeue");
+            }, enterDoublePressWindowMs);
+        }
+        return;
+    }
+
     const action =
         keyboardActions[event.key] ||
         keyboardActions[event.key.toLowerCase()] ||
@@ -41,11 +75,6 @@ document.addEventListener("keydown", (event) => {
         return;
     }
 
-    const form = document.querySelector("#keyboard-action-form");
-    const actionInput = form?.querySelector('input[name="action"]');
-    if (form && actionInput) {
-        event.preventDefault();
-        actionInput.value = action;
-        form.requestSubmit();
-    }
+    event.preventDefault();
+    submitQueueAction(action);
 });

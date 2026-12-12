@@ -110,39 +110,55 @@ def update_queue():
                 if action == "down":
                     if current < len(waiting_list) - 1:
                         selected_waiting = current + 1
+                    elif queue:
+                        active_list = "queue"
                     elif other_list:
                         active_list = "other"
                         selected_other = 0 if selected_other == -1 else min(selected_other, len(other_list) - 1)
                 else:
                     selected_waiting = max(0, current - 1)
+            elif action == "down" and queue:
+                active_list = "queue"
             elif other_list:
                 active_list = "other"
                 selected_other = 0
+        elif active_list == "queue":
+            if action == "up" and waiting_list:
+                active_list = "waiting"
+                selected_waiting = len(waiting_list) - 1
+            elif action == "down" and other_list:
+                active_list = "other"
+                selected_other = 0 if selected_other == -1 else min(selected_other, len(other_list) - 1)
         elif active_list == "other":
             if other_list:
                 current = 0 if selected_other == -1 else selected_other
                 if action == "up":
                     if current > 0:
                         selected_other = current - 1
+                    elif queue:
+                        active_list = "queue"
                     elif waiting_list:
                         active_list = "waiting"
                         selected_waiting = len(waiting_list) - 1
                 else:
                     selected_other = min(len(other_list) - 1, current + 1)
+            elif action == "up" and queue:
+                active_list = "queue"
             elif waiting_list:
                 active_list = "waiting"
                 selected_waiting = 0
-    elif action == "return_to_queue" and active_list == "other":
+    elif action in {"return_to_queue", "requeue"} and active_list == "other":
         if 0 <= selected_other < len(other_list):
             queue.append(other_list.pop(selected_other))
             other_started_at.pop(selected_other)
             selected_other = -1 if not other_list else min(selected_other, len(other_list) - 1)
-            active_list = "other" if other_list else "waiting"
-    elif action in {"return_to_queue", "requeue"}:
+            active_list = "queue"
+    elif action in {"return_to_queue", "requeue"} and active_list == "waiting":
         if 0 <= selected_waiting < len(waiting_list):
             queue.append(waiting_list.pop(selected_waiting))
             waiting_started_at.pop(selected_waiting)
             selected_waiting = -1 if not waiting_list else min(selected_waiting, len(waiting_list) - 1)
+            active_list = "queue"
     elif action == "move_to_other":
         if queue:
             other_list.append(queue.pop(0))
