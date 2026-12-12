@@ -27,9 +27,9 @@ body {
 }
 
 .queue-app {
-	width: min(940px, calc(100% - 40px));
+	width: min(1600px, calc(100% - 32px));
 	margin: 0 auto;
-	padding: 48px 0 64px;
+	padding: 18px 0;
 }
 
 h2 {
@@ -66,12 +66,12 @@ button:focus-visible {
 .queue-columns {
 	display: grid;
 	grid-template-columns: 1fr;
-	gap: 18px;
+	gap: 8px;
 }
 
 .list-section {
 	min-width: 0;
-	padding: 20px;
+	padding: 10px 14px;
 	border: 1px solid var(--line);
 	border-radius: 7px;
 	background: var(--paper);
@@ -80,17 +80,18 @@ button:focus-visible {
 
 .section-heading {
 	display: flex;
-	min-height: 34px;
+	min-height: 0;
 	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-	margin-bottom: 14px;
+	justify-content: center;
+	gap: 8px;
+	margin-bottom: 4px;
 }
 
 .section-heading h2 {
-	font-family: Georgia, "Times New Roman", serif;
-	font-size: 1.32rem;
-	font-weight: 500;
+	font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+	font-size: clamp(1.4rem, 2.2vw, 2rem);
+	font-weight: 800;
+	text-align: center;
 }
 
 .quiet-button {
@@ -108,13 +109,12 @@ button:focus-visible {
 }
 
 .keyboard-help {
-	margin: 0 0 12px;
+	margin: 0 0 4px;
 	color: var(--muted);
-	font-size: 0.8rem;
+	font-size: 0.75rem;
 }
 
 .item-list {
-	min-height: 150px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -127,39 +127,43 @@ button:focus-visible {
 
 .item-list:empty::before {
 	display: block;
-	padding: 16px 12px;
+	padding: 2px 8px;
 	color: #82908a;
 	content: "No items";
-	font-size: 0.9rem;
+	font-size: 0.8rem;
 }
 
 .item-list li {
-	padding: 12px;
+	padding: 4px 8px;
 	border-bottom: 1px solid #e8ede9;
 	color: var(--ink);
 	overflow-wrap: anywhere;
+	font-size: clamp(1.5rem, 3vw, 2.5rem);
+	line-height: 1.2;
 }
 
 .customer-timer {
 	float: right;
-	margin-left: 12px;
+	margin: 0 0 0 8px;
 	color: var(--muted);
 	font-variant-numeric: tabular-nums;
 	font-weight: 700;
+	font-size: 0.65em;
 }
 
 #queue-list li.queue-front {
-	padding: 16px 12px;
+	padding: 4px 8px;
 	border: 1px solid var(--green);
-	border-left-width: 5px;
+	border-left-width: 4px;
 	border-radius: 4px;
 	background: #e0eee7;
 	color: var(--green-dark);
-	font-size: 1.25rem;
+	font-size: clamp(1.7rem, 3.4vw, 2.8rem);
 	font-weight: 800;
 }
 
-.waiting-section .item-list li.selected {
+.waiting-section .item-list li.selected,
+.other-section .item-list li.selected {
 	position: relative;
 	border-bottom-color: #e7c56e;
 	border-radius: 3px;
@@ -170,16 +174,12 @@ button:focus-visible {
 
 @media (max-width: 680px) {
 	.queue-app {
-		width: min(100% - 28px, 520px);
-		padding-top: 30px;
-	}
-
-	.queue-columns {
-		grid-template-columns: 1fr;
+		width: calc(100% - 20px);
+		padding: 10px 0;
 	}
 
 	.list-section {
-		padding: 17px;
+		padding: 8px 10px;
 	}
 }
 

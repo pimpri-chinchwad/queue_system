@@ -2,7 +2,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>कस्टमर सोबत / Free</title>
+        <title>कस्टमर सोबत / वेटिंग / इतर काम/जेवण</title>
         <link rel="stylesheet" href="{{ url_for('stylesheet') }}">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <script src="{{ url_for('static', filename='keyboard.js') }}" defer></script>
@@ -17,10 +17,9 @@
                     <div class="section-heading">
                         <h2 id="waiting-heading">कस्टमर सोबत</h2>
                     </div>
-                    <p class="keyboard-help">↑ / ↓ select · Enter moves to Free · Space sends front to कस्टमर सोबत · Q undoes</p>
                     <ul id="waiting-list" class="item-list" aria-live="polite" tabindex="0" aria-label="कस्टमर सोबत">
                         {% for item in waiting_list %}
-                            <li{% if loop.index0 == selected_waiting_index %} class="selected"{% endif %}>
+                            <li{% if active_list == "waiting" and loop.index0 == selected_waiting_index %} class="selected"{% endif %}>
                                 {{ item }}
                                 <span class="customer-timer" data-started-at="{{ waiting_started_at[loop.index0] }}" aria-label="Time with customer">00:00</span>
                             </li>
@@ -30,11 +29,25 @@
 
                 <section class="list-section" aria-labelledby="queue-heading">
                     <div class="section-heading">
-                        <h2 id="queue-heading">Free</h2>
+                        <h2 id="queue-heading">वेटिंग</h2>
                     </div>
                     <ul id="queue-list" class="item-list" aria-live="polite">
                         {% for item in queue %}
                             <li{% if loop.first %} class="queue-front"{% endif %}>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <section class="list-section other-section" aria-labelledby="other-heading">
+                    <div class="section-heading">
+                        <h2 id="other-heading">इतर काम/जेवण</h2>
+                    </div>
+                    <ul id="other-list" class="item-list" aria-live="polite" tabindex="0" aria-label="इतर काम/जेवण">
+                        {% for item in other_list %}
+                            <li{% if active_list == "other" and loop.index0 == selected_other_index %} class="selected"{% endif %}>
+                                {{ item }}
+                                <span class="customer-timer" data-started-at="{{ other_started_at[loop.index0] }}" aria-label="Time in इतर काम/जेवण">00:00</span>
+                            </li>
                         {% endfor %}
                     </ul>
                 </section>

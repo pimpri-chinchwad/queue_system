@@ -1,8 +1,9 @@
 const keyboardActions = {
     ArrowUp: "up",
     ArrowDown: "down",
-    Enter: "requeue",
-    " ": "dequeue",
+    g: "return_to_queue",
+    a: "dequeue",
+    j: "move_to_other",
 };
 
 function updateCustomerTimers() {
@@ -34,6 +35,7 @@ document.addEventListener("keydown", (event) => {
 
     const action =
         keyboardActions[event.key] ||
+        keyboardActions[event.key.toLowerCase()] ||
         (event.key.toLowerCase() === "q" ? "undo" : null);
     if (!action) {
         return;

@@ -41,7 +41,7 @@ class QueueAppTests(unittest.TestCase):
         self.assertIn(b'<li class="queue-front">Alice</li>', page.data)
         self.assertIn(b"<li>Bob</li>", page.data)
 
-    def test_customer_list_appears_above_free_list(self):
+    def test_customer_list_appears_above_waiting_list(self):
         page = self.client.get("/")
 
         self.assertLess(
@@ -94,6 +94,83 @@ class QueueAppTests(unittest.TestCase):
         self.client.post("/queue", data={"action": "undo"})
         with self.client.session_transaction() as session:
             self.assertEqual(session["waiting_started_at"], [started_at])
+
+    def test_up_from_third_list_selects_bottom_of_waiting_list(self):
+        with self.client.session_transaction() as session:
+            session["waiting_list"] = ["Alice", "Bob"]
+            session["other_list"] = ["Carol"]
+            session["selected_waiting_index"] = -1
+            session["selected_other_index"] = 0
+            session["active_list"] = "other"
+
+        self.client.post("/queue", data={"action": "up"})
+
+        with self.client.session_transaction() as session:
+            self.assertEqual(session["active_list"], "waiting")
+            self.assertEqual(session["selected_waiting_index"], 1)
+
+    def test_g_returns_selected_item_to_queue_from_either_list(self):
+        with self.client.session_transaction() as session:
+            session["queue"] = ["Next"]
+            session["waiting_list"] = ["Customer"]
+            session["other_list"] = ["Break"]
+            session["waiting_started_at"] = [1]
+            session["other_started_at"] = [1]
+            session["selected_waiting_index"] = 0
+            session["selected_other_index"] = 0
+            session["active_list"] = "waiting"
+
+        self.client.post("/queue", data={"action": "return_to_queue"})
+        with self.client.session_transaction() as session:
+            self.assertEqual(session["queue"], ["Next", "Customer"])
+            self.assertEqual(session["waiting_list"], [])
+
+            session["active_list"] = "other"
+
+        self.client.post("/queue", data={"action": "return_to_queue"})
+        with self.client.session_transaction() as session:
+            self.assertEqual(session["queue"], ["Next", "Customer", "Break"])
+            self.assertEqual(session["other_list"], [])
+
+    def test_third_list_can_still_move_to_queue(self):
+        with self.client.session_transaction() as session:
+            session["queue"] = ["Alice", "Bob"]
+            session["waiting_list"] = []
+            session["other_list"] = []
+
+        self.client.post("/queue", data={"action": "move_to_other"})
+        with self.client.session_transaction() as session:
+            self.assertEqual(session["queue"], ["Bob"])
+            self.assertEqual(session["other_list"], ["Alice"])
+
+        page = self.client.get("/")
+        self.assertIn("इतर काम/जेवण".encode(), page.data)
+
+        self.client.post("/queue", data={"action": "move_to_queue"})
+        with self.client.session_transaction() as session:
+            self.assertEqual(session["queue"], ["Bob", "Alice"])
+            self.assertEqual(session["other_list"], [])
+
+    def test_moving_queue_items_selects_each_item_in_its_destination_list(self):
+        with self.client.session_transaction() as session:
+            session["queue"] = ["Alice", "Bob"]
+            session["waiting_list"] = ["Carol"]
+            session["other_list"] = ["Dave"]
+            session["waiting_started_at"] = [1]
+            session["other_started_at"] = [1]
+
+        self.client.post("/queue", data={"action": "dequeue"})
+        with self.client.session_transaction() as session:
+            self.assertEqual(session["active_list"], "waiting")
+            self.assertEqual(session["selected_waiting_index"], 1)
+
+        self.client.post("/queue", data={"action": "move_to_other"})
+        with self.client.session_transaction() as session:
+            self.assertEqual(session["active_list"], "other")
+            self.assertEqual(session["selected_other_index"], 1)
+
+        page = self.client.get("/")
+        self.assertIn(b'class="selected">', page.data)
 
     def test_manual_enqueue_is_not_supported(self):
         page = self.client.get("/")
@@ -151,8 +228,11 @@ class QueueAppTests(unittest.TestCase):
         self.assertEqual(keyboard_script.status_code, 200)
         self.assertIn(b'ArrowUp: "up"', keyboard_script.data)
         self.assertIn(b'ArrowDown: "down"', keyboard_script.data)
-        self.assertIn(b'Enter: "requeue"', keyboard_script.data)
-        self.assertIn(b'" ": "dequeue"', keyboard_script.data)
+        self.assertIn(b'g: "return_to_queue"', keyboard_script.data)
+        self.assertIn(b'a: "dequeue"', keyboard_script.data)
+        self.assertIn(b'j: "move_to_other"', keyboard_script.data)
+        self.assertNotIn(b'l: "move_to_queue"', keyboard_script.data)
+        self.assertIn(b"keyboardActions[event.key.toLowerCase()]", keyboard_script.data)
         self.assertIn(b'? "undo" : null', keyboard_script.data)
         self.assertIn(b'form.requestSubmit()', keyboard_script.data)
         self.assertIn(b'updateCustomerTimers()', keyboard_script.data)
